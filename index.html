@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Constelación - Para Lia</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- PANTALLA DE CARGA / INICIO -->
+    <div id="intro-screen" class="intro-overlay">
+        <div class="intro-stars" id="intro-stars-bg"></div>
+        <div class="intro-content">
+            <h1 class="intro-title">La Constelación de Lia</h1>
+            <p class="intro-subtitle">Un viaje por las estrellas </p>
+            
+            <button id="start-btn" class="glow-button">
+                <span>Iniciar Viaje</span>
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 5V19L19 12L8 5Z" fill="currentColor"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- CANVAS 3D PARA EL CIELO ESTRELLADO -->
+    <canvas id="star-canvas"></canvas>
+
+    <!-- INTERFAZ DE USUARIO FLOTANTE -->
+    <div id="ui-container" class="hidden">
+        <!-- Barra de Controles Superior -->
+        <header class="top-bar">
+            <div class="logo">Nuestra Constelación</div>
+            <div class="controls">
+                <button id="audio-toggle-btn" class="icon-button" aria-label="Silenciar música">
+                    <!-- Icono Sonido Activado -->
+                    <svg id="sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <!-- Icono Sonido Silenciado (oculto por defecto) -->
+                    <svg id="sound-off-icon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+                <button id="reset-btn" class="icon-button" aria-label="Reiniciar constelación">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Indicador de Progreso -->
+        <div class="progress-container">
+            <div class="progress-label">Estrellas descubiertas</div>
+            <div class="progress-bar-wrapper">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <div id="progress-text" class="progress-text">0 / 6</div>
+        </div>
+
+        <!-- Instrucciones en Pantalla -->
+        <div id="hint-overlay" class="hint-overlay-text">
+            Haz clic en las estrellas brillantes para descubrir lo que hay en ellas.
+        </div>
+
+        <!-- TARJETA DE RECUERDO (GLASSMORPHIC CARD) -->
+        <div id="memory-card" class="memory-card-overlay hidden">
+            <div class="memory-card">
+                <button id="close-card-btn" class="close-btn" aria-label="Cerrar tarjeta">&times;</button>
+                <div class="card-header">
+                    <span id="card-date" class="memory-date">01/01/2026</span>
+                </div>
+                <div class="card-content">
+                    <h2 id="card-title" class="memory-title">Título del Recuerdo</h2>
+                    <p id="card-desc" class="memory-description">Aquí se cargará el mensaje romántico y personalizado que escribiste para esta estrella en específico.</p>
+                    <div id="card-media-container" class="card-media hidden">
+                        <!-- Aquí se inyecta la foto o el enlace especial si existe -->
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button id="next-star-btn" class="glow-button small">
+                        <span>Siguiente Estrella</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TARJETA FINAL SORPRESA (SE ACTIVA AL COMPLETAR EL CORAZÓN) -->
+        <div id="final-card" class="final-overlay hidden">
+            <div class="final-card-content">
+                <div class="heart-pulse-container">
+                    <svg class="heart-svg" viewBox="0 0 32 29.6">
+                        <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2
+                        c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
+                    </svg>
+                </div>
+                <h2 class="final-title">¡Nuestra Constelación está Completa!</h2>
+                <div class="final-letter">
+                    <p class="final-paragraph font-playfair">Para Lía,</p>
+                    <p class="final-paragraph">Cada estrella en este cielo representa un trozo de lo que siento por tí, que es infinitamente más brillante porque tú estás en él. Se que no sera facil pero hare todo lo posible porque esto sea solo el principio de todas las constelaciones que nos quedan por crear juntos en el universo.</p>
+                    <p class="final-paragraph font-playfair">Con todo mi amor, por siempre.</p>
+                </div>
+                <button id="final-close-btn" class="glow-button">
+                    <span>Volver a contemplar el cielo</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUDIO DE FONDO -->
+    <!-- Se usan múltiples fuentes para evitar bloqueos de CORS. Carga Clair de Lune en piano (Wikimedia Commons). -->
+    <audio id="bg-audio" loop>
+        <source src="https://upload.wikimedia.org/wikipedia/commons/b/be/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg" type="audio/ogg">
+        <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/b/be/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg.mp3" type="audio/mpeg">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <!-- LIBRERÍAS DE ANIMACIÓN Y RENDERIZADO 3D DESDE CDN -->
+    <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+    <!-- Script de GSAP para animaciones de cámara y transiciones de UI -->
+    <script src="https://unpkg.com/gsap@3.12.2/dist/gsap.min.js"></script>
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
